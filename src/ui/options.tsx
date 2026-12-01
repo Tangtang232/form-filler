@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Effort, KbItem, Lang, LlmConfig, Msg, Settings } from '../shared/types';
 import { EXAMPLE_URL, isConfigured, loadSettings, saveSettings } from '../shared/settings';
-import { deleteItem, isKbItem, listItems, mergeItems, newId, putItem } from '../shared/kb';
+import { deleteItem, listItems, newId, putItem } from '../shared/kb';
 import { t, type Dict } from '../shared/i18n';
 import { isSupportedFile, parseFile, UnsupportedFileError } from './parse';
 import type { KbStatus } from '../background/digest';
@@ -50,7 +50,6 @@ function App() {
         <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>{d.pinTip}</p>
       </section>
 
-      <Backup d={d} reload={reloadItems} />
     </div>
   );
 }
@@ -356,52 +355,6 @@ function Editor({ d, item, onSave, onCancel }: { d: Dict; item: KbItem; onSave: 
         <button onClick={onCancel}>{d.cancel}</button>
       </div>
     </div>
-  );
-}
-
-// ================= Backup =================
-function Backup({ d, reload }: { d: Dict; reload: () => void }) {
-  const [msg, setMsg] = useState('');
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const doExport = async () => {
-    const items = await listItems();
-    const blob = new Blob([JSON.stringify({ app: 'ai-autofill', version: 1, exportedAt: new Date().toISOString(), items }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `form-filler-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const doImport = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      const items = (Array.isArray(data) ? data : data.items) as unknown[];
-      if (!Array.isArray(items)) throw new Error();
-      const valid = items.filter(isKbItem);
-      await mergeItems(valid); // same id → the imported copy replaces it; nothing else is removed
-      setMsg(d.importDone(valid.length));
-      reload();
-    } catch {
-      setMsg(d.importBad);
-    }
-    if (fileRef.current) fileRef.current.value = '';
-  };
-
-  return (
-    <details className="card" style={{ marginTop: 8 }}>
-      <summary style={{ margin: 0 }}>{d.backup}</summary>
-      <p style={{ marginTop: 12 }}>{d.backupDesc}</p>
-      <div className="row">
-        <button onClick={doExport}>{d.export}</button>
-        <button onClick={() => fileRef.current?.click()}>{d.importMerge}</button>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => doImport(e.target.files?.[0])} />
-      </div>
-      {msg && <p style={{ marginTop: 12, marginBottom: 0 }}>{msg}</p>}
-    </details>
   );
 }
 

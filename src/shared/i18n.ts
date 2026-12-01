@@ -106,12 +106,6 @@ const zh = {
     '填完后检查一遍，确认无误再自己点提交。插件不会替你提交。',
   ],
   pinTip: '浏览器右上角找不到插件图标？点地址栏右边的拼图图标，再点「自动填表」旁边的图钉。',
-  backup: '备份与恢复',
-  backupDesc: '卸载插件或换电脑会丢失资料。先导出一个文件存好，之后导回来就行（不含 API Key）。',
-  export: '导出资料',
-  importMerge: '导入资料',
-  importDone: (n: number) => `已导入 ${n} 条资料。`,
-  importBad: '这个文件不是导出的资料文件。',
 };
 
 const en: typeof zh = {
@@ -216,12 +210,6 @@ const en: typeof zh = {
     'Review everything, then submit it yourself. The extension never submits for you.',
   ],
   pinTip: 'Can’t see the extension icon? Click the puzzle icon next to the address bar, then the pin next to “Form Filler”.',
-  backup: 'Backup and restore',
-  backupDesc: 'Uninstalling the extension or switching computers loses your information. Export it to a file first and import it back later (API key not included).',
-  export: 'Export',
-  importMerge: 'Import',
-  importDone: (n) => `Imported ${n} items.`,
-  importBad: 'This is not an exported information file.',
 };
 
 export type Dict = typeof zh;

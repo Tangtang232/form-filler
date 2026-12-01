@@ -51,14 +51,3 @@ export async function deleteItem(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id));
 }
 
-export async function mergeItems(items: KbItem[]): Promise<void> {
-  await tx('readwrite', (s) => {
-    for (const it of items) s.put(it);
-  });
-}
-
-export function isKbItem(x: unknown): x is KbItem {
-  const o = x as KbItem;
-  return !!o && typeof o.id === 'string' && typeof o.title === 'string' && typeof o.content === 'string' &&
-    (o.type === 'document' || o.type === 'note') && Array.isArray(o.tags);
-}

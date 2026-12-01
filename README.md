@@ -32,7 +32,6 @@ An Edge extension that fills web forms (job applications, sign-ups) from your ow
 
 - 资料、设置和 API Key 只保存在你本机浏览器里（IndexedDB / `chrome.storage`）。
 - 填表时，页面上的栏位信息和你的资料（或精简版）会发送给**你配置的 AI 服务**，不会发往其他地方。
-- 导出的备份 JSON 不含 API Key。
 - 「复制诊断信息」只包含页面结构（栏位名和类型），已有内容只显示为「有值」。
 - 运行记录只存耗时和 token 数，不含页面内容或个人资料。
 
