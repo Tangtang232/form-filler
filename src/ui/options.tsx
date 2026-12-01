@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Effort, KbItem, Lang, LlmConfig, Msg, Settings } from '../shared/types';
 import { EXAMPLE_URL, isConfigured, loadSettings, saveSettings } from '../shared/settings';
-import { deleteItem, isKbItem, listItems, mergeItems, newId, putItem, replaceAll } from '../shared/kb';
+import { deleteItem, isKbItem, listItems, mergeItems, newId, putItem } from '../shared/kb';
 import { t, type Dict } from '../shared/i18n';
 import { isSupportedFile, parseFile, UnsupportedFileError } from './parse';
 import type { KbStatus } from '../background/digest';
@@ -363,7 +363,6 @@ function Editor({ d, item, onSave, onCancel }: { d: Dict; item: KbItem; onSave: 
 function Backup({ d, reload }: { d: Dict; reload: () => void }) {
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  const modeRef = useRef<'merge' | 'replace'>('merge');
 
   const doExport = async () => {
     const items = await listItems();
@@ -383,8 +382,7 @@ function Backup({ d, reload }: { d: Dict; reload: () => void }) {
       const items = (Array.isArray(data) ? data : data.items) as unknown[];
       if (!Array.isArray(items)) throw new Error();
       const valid = items.filter(isKbItem);
-      if (modeRef.current === 'replace') await replaceAll(valid);
-      else await mergeItems(valid);
+      await mergeItems(valid); // same id → the imported copy replaces it; nothing else is removed
       setMsg(d.importDone(valid.length));
       reload();
     } catch {
@@ -399,8 +397,7 @@ function Backup({ d, reload }: { d: Dict; reload: () => void }) {
       <p style={{ marginTop: 12 }}>{d.backupDesc}</p>
       <div className="row">
         <button onClick={doExport}>{d.export}</button>
-        <button onClick={() => { modeRef.current = 'merge'; fileRef.current?.click(); }}>{d.importMerge}</button>
-        <button className="danger" onClick={() => { modeRef.current = 'replace'; fileRef.current?.click(); }}>{d.importReplace}</button>
+        <button onClick={() => fileRef.current?.click()}>{d.importMerge}</button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => doImport(e.target.files?.[0])} />
       </div>
       {msg && <p style={{ marginTop: 12, marginBottom: 0 }}>{msg}</p>}

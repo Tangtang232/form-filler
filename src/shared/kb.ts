@@ -51,13 +51,6 @@ export async function deleteItem(id: string): Promise<void> {
   await tx('readwrite', (s) => s.delete(id));
 }
 
-export async function replaceAll(items: KbItem[]): Promise<void> {
-  await tx('readwrite', (s) => {
-    s.clear();
-    for (const it of items) s.put(it);
-  });
-}
-
 export async function mergeItems(items: KbItem[]): Promise<void> {
   await tx('readwrite', (s) => {
     for (const it of items) s.put(it);
